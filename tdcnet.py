@@ -7,32 +7,6 @@ from .singlestreamnet import SingleStreamNet
 import numpy as np
 
 
-def torch_pad_nan(arr, left=0, right=0, dim=0):
-    if left > 0:
-        padshape = list(arr.shape)
-        padshape[dim] = left
-        arr = torch.cat((torch.full(padshape, np.nan), arr), dim=dim)
-    if right > 0:
-        padshape = list(arr.shape)
-        padshape[dim] = right
-        arr = torch.cat((arr, torch.full(padshape, np.nan)), dim=dim)
-    return arr
-
-
-class LearnableFourierLayer(nn.Module):
-    def __init__(self, T, E):
-        super().__init__()
-        self.freq = nn.Parameter(torch.linspace(0, math.pi, E))
-        self.phase = nn.Parameter(torch.zeros(E))
-
-    def forward(self, x):
-        B, T, E = x.shape
-        t = torch.arange(T, device=x.device).float()
-        sin = torch.sin(t[None, :, None] * self.freq + self.phase)
-        cos = torch.cos(t[None, :, None] * self.freq + self.phase)
-        return x * cos, x * sin
-
-
 class TDCBlock(nn.Module):
     def __init__(self, online_net, momentum_net, dim=128):
         super().__init__()
