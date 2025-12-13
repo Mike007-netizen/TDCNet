@@ -72,16 +72,14 @@ def compute_metrics_from_confusion(confusion_matrix):
 
 
 if __name__ == "__main__":
-
-    # 1. 加载数据
+    
     data_array, label_array, group_array = load_pd_hc_data(
         "data/lowa_auto_process_data/*.fif"
     )
 
-    # 2. 定义 GroupKFold
     gkf = GroupKFold(n_splits=5)
 
-    # 3. 交叉验证
+  
     for fold, (train_index, val_index) in enumerate(
         gkf.split(data_array, label_array, groups=group_array), start=1
     ):
@@ -90,12 +88,12 @@ if __name__ == "__main__":
 
         test_data = data_array[val_index]
         test_label = label_array[val_index]
-
-        # 4. 训练模型
+      
+        
         model = TDCNet()
         model.fit(train_data, n_epochs=50)
 
-        # 5. SVM 评估
+  
         confusion_matrix, _ = tasks.eval_classification(
             model,
             train_data,
@@ -105,12 +103,12 @@ if __name__ == "__main__":
             eval_protocol="svm",
         )
 
-        # 6. 计算指标
+
         acc, precision, recall, f1 = compute_metrics_from_confusion(
             confusion_matrix
         )
 
-        # 7. 输出结果
+
         print(f"[Fold {fold}]")
         print(f"Accuracy : {acc:.4f}")
         print(f"Precision: {precision:.4f}")
